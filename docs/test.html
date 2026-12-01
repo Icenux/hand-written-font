@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>HandWritten – test</title>
+<style>
+@font-face{font-family:"HW";font-weight:400;src:url("../fonts/HandWritten-Regular.woff2")}
+@font-face{font-family:"HW";font-weight:700;src:url("../fonts/HandWritten-Bold.woff2")}
+@font-face{font-family:"HWU";font-weight:400;src:url("../fonts/HandWrittenUnderline-Regular.woff2")}
+@font-face{font-family:"HWU";font-weight:700;src:url("../fonts/HandWrittenUnderline-Bold.woff2")}
+body{margin:24px;font:16px sans-serif;background:#fff;color:#111}
+label{margin-right:16px}
+textarea{width:100%;height:9em;font:48px/1.4 "HW";border:1px solid #ccc;padding:8px;box-sizing:border-box}
+</style>
+<p>
+<label>Řez:
+<select id="f"><option value="HW|400">Regular</option><option value="HW|700">Bold</option>
+<option value="HWU|400">Underline</option><option value="HWU|700">Bold Underline</option></select></label>
+<label>Velikost: <input id="s" type="range" min="16" max="160" value="48"></label>
+</p>
+<textarea id="t">Příliš žluťoučký kůň úpěl ďábelské ódy. ĚŠČŘŽÝÁÍÉÚŮŇŤĎ ěščřžýáíéúůňťď
+0123456789 Съешь же ещё этих мягких французских булок. ΑΒΓΔ αβγδ</textarea>
+<script>
+const t=document.getElementById('t');
+f.onchange=()=>{const [fam,w]=f.value.split('|');t.style.fontFamily=`"${fam}"`;t.style.fontWeight=w};
+s.oninput=()=>t.style.fontSize=s.value+'px';
+</script>
