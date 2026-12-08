@@ -1,0 +1,26 @@
+# Dependabot: weekly check for new versions of what the build and CI depend on.
+#   github-actions  actions used in .github/workflows (pinned to commit SHAs)
+#   pip             the generator's Python packages in requirements.txt
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Prague
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Prague
+    groups:
+      python:
+        patterns: ["*"]
