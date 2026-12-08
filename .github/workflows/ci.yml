@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build fonts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Byte-compile sources
+        run: python -m compileall -q src
+
+      # The fonts carry a build timestamp in the head table, so they are not compared with fonts/ byte for byte.
+      # The job checks that all four faces build and that the files open with the expected glyph set.
+      - name: Build all faces
+        run: python src/build.py
+
+      - name: Check the built fonts
+        run: |
+          python - <<'PY'
+          import glob
+          from fontTools.ttLib import TTFont
+          files = sorted(glob.glob("fonts/*.ttf") + glob.glob("fonts/*.woff2"))
+          assert len(files) == 8, files
+          for f in files:
+              font = TTFont(f)
+              n = len(font.getGlyphOrder())
+              assert n > 1000, (f, n)
+              assert "GPOS" in font and "GSUB" in font, f
+              print(f, n, "glyphs")
+          PY

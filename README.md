@@ -49,7 +49,7 @@ MIT (see `LICENSE-MIT`), the same as the icons.
 ## Build
 
 ```sh
-python3 -m venv --system-site-packages .venv && .venv/bin/pip install fonttools shapely numpy
+python3 -m venv --system-site-packages .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python src/build.py          # all four faces -> fonts/
 .venv/bin/python src/specimen.py       # docs/specimen.png (needs chromium)
 ```

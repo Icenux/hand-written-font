@@ -1,0 +1,6 @@
+# Build dependencies of src/build.py (pinned; Dependabot keeps them current).
+# brotli is needed by fontTools to write the .woff2 files.
+fonttools==4.69.1
+shapely==2.2.0
+numpy==2.5.5
+brotli==1.2.1
