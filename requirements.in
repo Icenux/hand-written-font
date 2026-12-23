@@ -1,0 +1,9 @@
+# Direct Python dependencies of the generator (src/build.py). requirements.txt is generated from this file (with hashes):
+#   pip-compile --generate-hashes --output-file=requirements.txt --strip-extras requirements.in     (Python 3.13, the version used in CI)
+#
+# Pinned; Dependabot keeps them current.
+# brotli is needed by fontTools to write the .woff2 files.
+fonttools==4.69.1
+shapely==2.2.0
+numpy==2.5.5
+brotli==1.2.1
