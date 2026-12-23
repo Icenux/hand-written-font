@@ -3,7 +3,11 @@
 
   python build.py            builds all four faces into ../fonts/
   python build.py --quick    only Regular (fast iteration)
+  python build.py --out DIR  writes the fonts into DIR instead of ../fonts/
+
+The output is reproducible: two builds give byte-identical files.
 """
+import argparse
 import math
 import os
 import random
@@ -11,6 +15,7 @@ import sys
 import zlib
 
 from fontTools.fontBuilder import FontBuilder
+from fontTools.misc.timeTools import timestampSinceEpoch
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from shapely.geometry import LineString, Point, MultiPolygon, Polygon, box
@@ -37,6 +42,9 @@ OUT = os.path.join(os.path.dirname(__file__), '..', 'fonts')
 # usWinAscent/usWinDescent only have to cover the glyph bounding box (checked in main()).
 ASCENT, DESCENT, LINE_GAP = 800, -250, 100
 WIN_ASCENT, WIN_DESCENT = 1100, 350
+# head.created/modified: a fixed date instead of the build time, so the build is reproducible.
+# SOURCE_DATE_EPOCH (https://reproducible-builds.org/specs/source-date-epoch/) overrides it.
+BUILD_EPOCH = int(os.environ.get('SOURCE_DATE_EPOCH', 1767225600))  # 2026-01-01T00:00:00Z
 
 # ---------- collect glyph skeletons ----------
 def collect():
@@ -377,20 +385,27 @@ feature calt {{
 
 
 def main():
-    quick = '--quick' in sys.argv
+    ap = argparse.ArgumentParser(description='Build the HandWritten fonts.')
+    ap.add_argument('--quick', action='store_true', help='only the Regular face')
+    ap.add_argument('--out', default=OUT, help='output directory (default: fonts/)')
+    args = ap.parse_args()
     sk = collect()
-    os.makedirs(OUT, exist_ok=True)
-    faces = [('Regular', False)] if quick else [('Regular', False), ('Bold', False), ('Regular', True), ('Bold', True)]
+    os.makedirs(args.out, exist_ok=True)
+    faces = [('Regular', False)] if args.quick else [('Regular', False), ('Bold', False), ('Regular', True), ('Bold', True)]
+    stamp = timestampSinceEpoch(BUILD_EPOCH)
     for style, ul in faces:
         font, ps = build_face(sk, style, ul)
-        font['head'].flags |= 0x8
-        path = os.path.join(OUT, ps + '.ttf')
+        head = font['head']
+        head.flags |= 0x8
+        head.created = head.modified = stamp
+        font.recalcTimestamp = False
+        path = os.path.join(args.out, ps + '.ttf')
         font.save(path)
-        w = TTFont(path)
+        w = TTFont(path, recalcTimestamp=False)
         if w['head'].yMax > WIN_ASCENT or -w['head'].yMin > WIN_DESCENT:
             sys.exit(f"{ps}: glyph bounds {w['head'].yMin}..{w['head'].yMax} exceed usWin {-WIN_DESCENT}..{WIN_ASCENT}")
         w.flavor = 'woff2'
-        w.save(os.path.join(OUT, ps + '.woff2'))
+        w.save(os.path.join(args.out, ps + '.woff2'))
         print(ps, len(font.getGlyphOrder()), 'glyphs', os.path.getsize(path) // 1024, 'KB')
 
 

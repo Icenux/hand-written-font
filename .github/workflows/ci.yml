@@ -30,22 +30,7 @@ jobs:
       - name: Byte-compile sources
         run: python -m compileall -q src
 
-      # The fonts carry a build timestamp in the head table, so they are not compared with fonts/ byte for byte.
-      # The job checks that all four faces build and that the files open with the expected glyph set.
-      - name: Build all faces
-        run: python src/build.py
-
-      - name: Check the built fonts
-        run: |
-          python - <<'PY'
-          import glob
-          from fontTools.ttLib import TTFont
-          files = sorted(glob.glob("fonts/*.ttf") + glob.glob("fonts/*.woff2"))
-          assert len(files) == 8, files
-          for f in files:
-              font = TTFont(f)
-              n = len(font.getGlyphOrder())
-              assert n > 1000, (f, n)
-              assert "GPOS" in font and "GSUB" in font, f
-              print(f, n, "glyphs")
-          PY
+      # The build is reproducible, so the job rebuilds all four faces into a temporary directory and compares them
+      # with the committed fonts/ table by table; it also checks the file set, the glyph count and GPOS/GSUB.
+      - name: Check that fonts/ matches the sources
+        run: python src/check.py
