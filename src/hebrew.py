@@ -1,5 +1,5 @@
 """Hebrew (no shaping needed; right-to-left comes from the Unicode bidi algorithm)."""
-from sk import arc, bez, seq, dot
+from sk import arc, bez, seq
 
 H = 600
 HEBREW = {

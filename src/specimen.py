@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Render a specimen PNG with headless Chromium (file:// so the local firewall does not interfere)."""
-import os, re, subprocess, sys, tempfile
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, 'docs', 'specimen.png')
 faces = [('HandWritten', 400, 'Regular'), ('HandWritten', 700, 'Bold'), ('HandWritten Underline', 400, 'Regular'), ('HandWritten Underline', 700, 'Bold')][:int(os.environ.get('N', 4))]

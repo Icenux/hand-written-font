@@ -24,11 +24,18 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
 
+      - name: Lint (ruff)
+        run: pipx run ruff==0.17.8 check
+
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install --require-hashes -r requirements.txt
 
       - name: Byte-compile sources
-        run: python -m compileall -q src
+        run: python -m compileall -q src tests
+
+      # Fast checks of the skeleton primitives, the glyph set and the committed fonts (a few seconds).
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
 
       # The build is reproducible, so the job rebuilds all four faces into a temporary directory and compares them
       # with the committed fonts/ table by table; it also checks the file set, the glyph count and GPOS/GSUB.

@@ -1,5 +1,5 @@
 """Base letters, digits and punctuation as skeletons (see sk.py for the coordinate system)."""
-from sk import arc, bez, seq, dot, move, scale, XH, CAP, ASC, DESC
+from sk import arc, bez, seq, dot, CAP, ASC, DESC
 
 
 def bowl(cx=250, r=195, ry=250, cy=250, a0=60):

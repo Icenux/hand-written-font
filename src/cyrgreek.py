@@ -1,7 +1,10 @@
 """Cyrillic and Greek skeletons. ALIAS = same drawing as a Latin letter, COMPOSE = base + mark(s)."""
-from sk import arc, bez, seq, dot, move, XH, CAP, ASC, DESC
+from sk import arc, bez, seq, XH, CAP, ASC, DESC
 
-full = lambda cx, cy, rx, ry, a=90: arc(cx, cy, rx, ry, a, a + 374)
+
+def full(cx, cy, rx, ry, a=90):
+    return arc(cx, cy, rx, ry, a, a + 374)
+
 
 # ---------------- same shapes as Latin ----------------
 ALIAS = {
