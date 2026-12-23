@@ -77,7 +77,6 @@ MARKS['hook'] = [seq(bez((-35, 710), (40, 730), (60, 650), (0, 610)))]
 
 def _vietnamese():
     out = {}
-    tones = {'grave': ('à', 'À'), 'acute': ('á', 'Á'), 'hook': ('ả', 'Ả'), 'tilde': ('ã', 'Ã'), 'dotbelow': ('ạ', 'Ạ')}
     for lo, spec in VI_BASE.items():
         base, shape = (spec, None) if isinstance(spec, str) else spec
         for tone in ('grave', 'acute', 'hook', 'tilde', 'dotbelow'):

@@ -347,7 +347,10 @@ def build_face(skeletons, style, underline, family='HandWritten'):
     fb.setupPost(isFixedPitch=0, underlinePosition=UL_Y, underlineThickness=width)
     fb.font['head'].macStyle = 1 if bold else 0
     from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
-    cls = lambda k: ' '.join(variants[k])
+
+    def cls(k):
+        return ' '.join(variants[k])
+
     fea = f"""@D = [{cls('D')}];
 @A = [{' '.join(n + '.a1' for n in variants['D'])}];
 @B = [{' '.join(n + '.a2' for n in variants['D'])}];
@@ -364,7 +367,10 @@ feature calt {{
     rows = defaultdict(lambda: defaultdict(list))
     for a, b, k in kern_pairs(prof, width):
         rows[a][k].append(b)
-    ex = lambda n: [n] + ([n + '.a1', n + '.a2'] if n in variants['D'] else [])
+
+    def ex(n):
+        return [n] + ([n + '.a1', n + '.a2'] if n in variants['D'] else [])
+
     kl = []
     for a, byval in rows.items():
         for k, bs in byval.items():
