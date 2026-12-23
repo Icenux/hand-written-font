@@ -11,7 +11,9 @@ import argparse
 import math
 import os
 import random
+import re
 import sys
+import tomllib
 import zlib
 
 from fontTools.fontBuilder import FontBuilder
@@ -38,6 +40,8 @@ SPACE = 300
 UL_Y = -150          # underline centre
 WIDTHS = {'Regular': 64, 'Bold': 116}
 OUT = os.path.join(os.path.dirname(__file__), '..', 'fonts')
+PYPROJECT = os.path.join(os.path.dirname(__file__), '..', 'pyproject.toml')
+
 # Vertical metrics. hhea matches OS/2 typo (USE_TYPO_METRICS is set), so the line height is 1150 everywhere;
 # usWinAscent/usWinDescent only have to cover the glyph bounding box (checked in main()).
 ASCENT, DESCENT, LINE_GAP = 800, -250, 100
@@ -45,6 +49,27 @@ WIN_ASCENT, WIN_DESCENT = 1100, 350
 # head.created/modified: a fixed date instead of the build time, so the build is reproducible.
 # SOURCE_DATE_EPOCH (https://reproducible-builds.org/specs/source-date-epoch/) overrides it.
 BUILD_EPOCH = int(os.environ.get('SOURCE_DATE_EPOCH', 1767225600))  # 2026-01-01T00:00:00Z
+
+
+def release_version(path=PYPROJECT):
+    """The release version X.Y.Z, read from pyproject.toml (the single source of truth)."""
+    with open(path, 'rb') as f:
+        return tomllib.load(f)['project']['version']
+
+
+def font_version(version):
+    """Map the release version MAJOR.MINOR.PATCH to the font version MAJOR.NNN, NNN = MINOR * 100 + PATCH.
+
+    NNN is zero-padded to three digits: 0.0.1 -> 0.001, 1.2.3 -> 1.203, 2.0.15 -> 2.015. The mapping is
+    one-to-one only while MINOR < 10 and PATCH < 100, so any other version is rejected (the build fails).
+    The result goes into name ID 5 ('Version 0.001'), name ID 3 ('...;0.001') and head.fontRevision.
+    """
+    m = re.fullmatch(r'(0|[1-9]\d{0,2})\.(\d)\.(\d{1,2})', version)
+    if not m or (len(m[3]) == 2 and m[3][0] == '0'):
+        raise ValueError(f'cannot map version {version!r} to a font version (need MAJOR.MINOR.PATCH, '
+                         'MAJOR < 1000, MINOR < 10, PATCH < 100)')
+    return f'{int(m[1])}.{int(m[2]) * 100 + int(m[3]):03d}'
+
 
 # ---------- collect glyph skeletons ----------
 def collect():
@@ -261,7 +286,7 @@ def is_letter(cp):
     return unicodedata.category(chr(cp)).startswith('L')
 
 
-def build_face(skeletons, style, underline, family='HandWritten'):
+def build_face(skeletons, style, underline, family='HandWritten', *, version):
     width = WIDTHS[style]
     cmap = {0x20: 'space', 0xA0: 'space'}
     glyphs, metrics = {}, {}
@@ -340,8 +365,8 @@ def build_face(skeletons, style, underline, family='HandWritten'):
     fb.setupHorizontalHeader(ascent=ASCENT, descent=DESCENT, lineGap=LINE_GAP)
     ps = f"{fam.replace(' ', '')}-{style}"
     fb.setupNameTable({
-        'familyName': fam, 'styleName': style, 'uniqueFontIdentifier': f'{ps};1.0', 'fullName': f'{fam} {style}',
-        'psName': ps, 'version': 'Version 1.000',
+        'familyName': fam, 'styleName': style, 'uniqueFontIdentifier': f'{ps};{version}', 'fullName': f'{fam} {style}',
+        'psName': ps, 'version': f'Version {version}',
         'copyright': 'Copyright 2026 HandWritten font authors', 'licenseDescription': 'MIT License. Permission is hereby granted, free of charge, to use, copy, modify, merge, publish and distribute this font. See LICENSE-MIT.',
         'licenseInfoURL': 'https://opensource.org/license/mit'})
     fb.setupOS2(sTypoAscender=ASCENT, sTypoDescender=DESCENT, sTypoLineGap=LINE_GAP, usWinAscent=WIN_ASCENT, usWinDescent=WIN_DESCENT,
@@ -349,6 +374,7 @@ def build_face(skeletons, style, underline, family='HandWritten'):
                 fsSelection=(0x20 if bold else 0x40) | 0x80)
     fb.setupPost(isFixedPitch=0, underlinePosition=UL_Y, underlineThickness=width)
     fb.font['head'].macStyle = 1 if bold else 0
+    fb.font['head'].fontRevision = float(version)
     from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 
     def cls(k):
@@ -398,12 +424,16 @@ def main():
     ap.add_argument('--quick', action='store_true', help='only the Regular face')
     ap.add_argument('--out', default=OUT, help='output directory (default: fonts/)')
     args = ap.parse_args()
+    try:
+        version = font_version(release_version())
+    except (ValueError, KeyError) as e:
+        sys.exit(f'pyproject.toml: {e}')
     sk = collect()
     os.makedirs(args.out, exist_ok=True)
     faces = [('Regular', False)] if args.quick else [('Regular', False), ('Bold', False), ('Regular', True), ('Bold', True)]
     stamp = timestampSinceEpoch(BUILD_EPOCH)
     for style, ul in faces:
-        font, ps = build_face(sk, style, ul)
+        font, ps = build_face(sk, style, ul, version=version)
         head = font['head']
         head.flags |= 0x8
         head.created = head.modified = stamp
