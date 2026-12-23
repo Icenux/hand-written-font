@@ -2,7 +2,7 @@
 # Besides the fonts, the .deb sets up the shared Icenux APT repository (github.com/Icenux/icenux,
 # packaging/files/postinst.sh), so later versions arrive with the normal system update.
 # One package name for both formats: the shared repository requires it.
-name: fonts-hand-written
+name: hand-written-fonts
 arch: all
 platform: linux
 version: ${VERSION}
@@ -52,18 +52,18 @@ contents:
     packager: archlinux
 
   - src: LICENSE-MIT
-    dst: /usr/share/doc/fonts-hand-written/copyright
+    dst: /usr/share/doc/hand-written-fonts/copyright
     packager: deb
   - src: LICENSE-MIT
-    dst: /usr/share/licenses/fonts-hand-written/LICENSE-MIT
+    dst: /usr/share/licenses/hand-written-fonts/LICENSE-MIT
     packager: archlinux
 
   # the Icenux source files live next to the fonts; postinst.sh puts them in place
   - src: packaging/files/icenux.asc
-    dst: /usr/lib/fonts-hand-written/icenux.asc
+    dst: /usr/lib/hand-written-fonts/icenux.asc
     packager: deb
   - src: packaging/files/icenux.list
-    dst: /usr/lib/fonts-hand-written/icenux.list
+    dst: /usr/lib/hand-written-fonts/icenux.list
     packager: deb
 
 scripts:
