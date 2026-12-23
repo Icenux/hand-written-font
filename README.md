@@ -1,7 +1,7 @@
-# HandWritten (font)
+# HandWritten font
 
 A hand-written style font family built from pencil strokes, in the same style as the
-[HandWritten icons](../hand-written). Every glyph is a centre-line skeleton that is stroked with a wobbly
+[HandWritten icons](https://github.com/Icenux/hand-written-icons). Every glyph is a centre-line skeleton that is stroked with a wobbly
 pencil line (random offsets, a second thin pass), turned into an outline and written as TrueType.
 
 | Face | File |
@@ -49,10 +49,13 @@ MIT (see `LICENSE-MIT`), the same as the icons.
 ## Build
 
 ```sh
-python3 -m venv --system-site-packages .venv && .venv/bin/pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python src/build.py          # all four faces -> fonts/
+.venv/bin/python src/check.py          # checks that fonts/ matches the sources
 .venv/bin/python src/specimen.py       # docs/specimen.png (needs chromium)
 ```
 
 Glyphs are defined in `src/latin.py`, `src/cyrgreek.py`, `src/hebrew.py`, `src/symbols.py`; accents are composed in `src/marks.py`;
-`src/build.py` strokes, outlines and packs them. Output is deterministic (seeded per glyph).
+`src/build.py` strokes, outlines and packs them. Output is deterministic (seeded per glyph) and the build is
+reproducible: the font timestamps are fixed, so two builds give byte-identical files. CI runs `src/check.py`, which
+rebuilds the fonts and fails when the committed `fonts/` do not match the sources.

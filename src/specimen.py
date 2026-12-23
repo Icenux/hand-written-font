@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Render a specimen PNG with headless Chromium (file:// so the local firewall does not interfere)."""
-import os, subprocess, sys
+import os, subprocess, sys, tempfile
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, 'docs', 'specimen.png')
 faces = [('HandWritten', 400, 'Regular'), ('HandWritten', 700, 'Bold'), ('HandWritten Underline', 400, 'Regular'), ('HandWritten Underline', 700, 'Bold')][:int(os.environ.get('N', 4))]
@@ -23,9 +23,11 @@ for f, w, s in faces:
         continue
     rows += f"<div class=lab>{f} {s}</div>" + ''.join(f"<div style=\"font:{w} 54px '{f}'\">{t}</div>" for t in text)
 html = f"<meta charset=utf-8><style>{css}body{{margin:24px;background:#fff;color:#111;width:1700px}}.lab{{font:14px sans-serif;color:#888;margin-top:20px}}div{{line-height:1.45}}</style>{rows}"
-p = '/tmp/hwfont-specimen.html'
-open(p, 'w').write(html)
-subprocess.run(['chromium', '--headless', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--hide-scrollbars',
-                '--window-size=1750,%d' % (120 + (len(text) * 80 + 40) * rows.count('class=lab')),
-                '--virtual-time-budget=3000', f'--screenshot={out}', 'file://' + p], check=True, capture_output=True)
+with tempfile.TemporaryDirectory(prefix='hwfont-specimen-') as tmp:
+    p = os.path.join(tmp, 'specimen.html')
+    with open(p, 'w', encoding='utf-8') as fh:
+        fh.write(html)
+    subprocess.run(['chromium', '--headless', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files', '--hide-scrollbars',
+                    '--window-size=1750,%d' % (120 + (len(text) * 80 + 40) * rows.count('class=lab')),
+                    '--virtual-time-budget=3000', f'--screenshot={out}', 'file://' + p], check=True, capture_output=True)
 print(out)
