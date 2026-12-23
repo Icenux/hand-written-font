@@ -33,6 +33,10 @@ SPACE = 300
 UL_Y = -150          # underline centre
 WIDTHS = {'Regular': 64, 'Bold': 116}
 OUT = os.path.join(os.path.dirname(__file__), '..', 'fonts')
+# Vertical metrics. hhea matches OS/2 typo (USE_TYPO_METRICS is set), so the line height is 1150 everywhere;
+# usWinAscent/usWinDescent only have to cover the glyph bounding box (checked in main()).
+ASCENT, DESCENT, LINE_GAP = 800, -250, 100
+WIN_ASCENT, WIN_DESCENT = 1100, 350
 
 # ---------- collect glyph skeletons ----------
 def collect():
@@ -322,14 +326,14 @@ def build_face(skeletons, style, underline, family='HandWritten'):
         g.recalcBounds(gl)
         hm[n] = (metrics[n], getattr(g, 'xMin', 0) if g.numberOfContours else 0)
     fb.setupHorizontalMetrics(hm)
-    fb.setupHorizontalHeader(ascent=900, descent=-330)
+    fb.setupHorizontalHeader(ascent=ASCENT, descent=DESCENT, lineGap=LINE_GAP)
     ps = f"{fam.replace(' ', '')}-{style}"
     fb.setupNameTable({
         'familyName': fam, 'styleName': style, 'uniqueFontIdentifier': f'{ps};1.0', 'fullName': f'{fam} {style}',
         'psName': ps, 'version': 'Version 1.000',
-        'copyright': 'Copyright 2026 Luquas95', 'licenseDescription': 'MIT License. Permission is hereby granted, free of charge, to use, copy, modify, merge, publish and distribute this font. See LICENSE-MIT.',
+        'copyright': 'Copyright 2026 HandWritten font authors', 'licenseDescription': 'MIT License. Permission is hereby granted, free of charge, to use, copy, modify, merge, publish and distribute this font. See LICENSE-MIT.',
         'licenseInfoURL': 'https://opensource.org/license/mit'})
-    fb.setupOS2(sTypoAscender=800, sTypoDescender=-250, sTypoLineGap=100, usWinAscent=1000, usWinDescent=350,
+    fb.setupOS2(sTypoAscender=ASCENT, sTypoDescender=DESCENT, sTypoLineGap=LINE_GAP, usWinAscent=WIN_ASCENT, usWinDescent=WIN_DESCENT,
                 usWeightClass=700 if bold else 400, fsType=0, version=4, sxHeight=500, sCapHeight=700,
                 fsSelection=(0x20 if bold else 0x40) | 0x80)
     fb.setupPost(isFixedPitch=0, underlinePosition=UL_Y, underlineThickness=width)
@@ -383,6 +387,8 @@ def main():
         path = os.path.join(OUT, ps + '.ttf')
         font.save(path)
         w = TTFont(path)
+        if w['head'].yMax > WIN_ASCENT or -w['head'].yMin > WIN_DESCENT:
+            sys.exit(f"{ps}: glyph bounds {w['head'].yMin}..{w['head'].yMax} exceed usWin {-WIN_DESCENT}..{WIN_ASCENT}")
         w.flavor = 'woff2'
         w.save(os.path.join(OUT, ps + '.woff2'))
         print(ps, len(font.getGlyphOrder()), 'glyphs', os.path.getsize(path) // 1024, 'KB')
