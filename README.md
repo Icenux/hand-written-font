@@ -18,7 +18,7 @@ is underlined without any CSS.
 
 ## Coverage
 
-About 1 900 glyphs (≈ 700 characters, the rest are variants):
+About 2 000 glyphs (≈ 830 characters, the rest are variants):
 
 * **Latin**: Basic, Latin-1, Extended-A, Vietnamese, selected Extended-B/Additional, IPA-style `ə Ə ƒ`; Czech, Slovak,
   Polish, Romanian, Turkish, Baltic, Nordic, Welsh …

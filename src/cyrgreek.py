@@ -117,9 +117,11 @@ NEW = {
 COMPOSE = {
     'Ё': ('Е', 'diaeresis'), 'ё': ('е', 'diaeresis'), 'Й': ('И', 'breve'), 'й': ('и', 'breve'),
     'Ї': ('І', 'diaeresis'), 'ї': ('і', 'diaeresis'),
+    'Ѐ': ('Е', 'grave'), 'ѐ': ('е', 'grave'), 'Ѝ': ('И', 'grave'), 'ѝ': ('и', 'grave'),
+    'Ѓ': ('Г', 'acute'), 'ѓ': ('г', 'acute'), 'Ќ': ('К', 'acute'), 'ќ': ('к', 'acute'), 'Ў': ('У', 'breve'), 'ў': ('у', 'breve'),
     'Ά': ('Α', 'acute'), 'Έ': ('Ε', 'acute'), 'Ή': ('Η', 'acute'), 'Ί': ('Ι', 'acute'), 'Ό': ('Ο', 'acute'),
     'Ύ': ('Υ', 'acute'), 'Ώ': ('Ω', 'acute'),
     'ά': ('α', 'acute'), 'έ': ('ε', 'acute'), 'ή': ('η', 'acute'), 'ί': ('ι', 'acute'), 'ό': ('ο', 'acute'),
     'ύ': ('υ', 'acute'), 'ώ': ('ω', 'acute'), 'Ϊ': ('Ι', 'diaeresis'), 'Ϋ': ('Υ', 'diaeresis'),
-    'ϊ': ('ι', 'diaeresis'), 'ϋ': ('υ', 'diaeresis'),
+    'ϊ': ('ι', 'diaeresis'), 'ϋ': ('υ', 'diaeresis'), 'ΐ': ('ι', 'dialytikatonos'), 'ΰ': ('υ', 'dialytikatonos'),
 }

@@ -14,7 +14,7 @@ FACES = {
     'HandWrittenUnderline-Bold': ('HandWritten Underline', 'Bold'),
 }
 BUILD_EPOCH = 1767225600  # 2026-01-01T00:00:00Z, the default in src/build.py
-SAMPLE = ('AZaz09.,!?@&' 'čřžůěĚŠÁ' 'łőșğß' 'ЖЯжяЁЇ' 'ΩωΣάϊ' 'אשת' '€₽→⇔∑≠■★½²' '\u0301\u030c')
+SAMPLE = ('AZaz09.,!?@&' 'čřžůěĚŠÁ' 'ĺľĹĽ' 'łőșğß' 'ЖЯжяЁЇЎўЃќ' 'ΩωΣάϊΐΰ' 'אשת' '€₽→⇔∑≠■★½²' '\u0301\u030c')
 
 
 def load(name):

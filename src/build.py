@@ -30,7 +30,7 @@ import cyrgreek
 import symbols
 import hebrew
 import unicodedata
-from sk import move, bbox, scale
+from sk import dot, move, bbox, scale
 
 UPM = 1000
 SIDE = 66
@@ -90,6 +90,9 @@ def collect():
     g['Ĳ'] = g['I'] + move(g['J'], 330, 0)
     g['ŉ'] = [[(40, 700), (20, 540)]] + move(g['n'], 150, 0)
     g['İ'] = g['I'] + [[(110, 790), (111, 791)]]
+    # Catalan middle dot, right of the stem and clear of it in Bold
+    g['Ŀ'] = g['L'] + [dot(265, 360)]
+    g['ŀ'] = g['l'] + [dot(325, 310)]
     return g
 
 
