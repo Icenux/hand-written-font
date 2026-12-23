@@ -3,7 +3,11 @@
 
   python build.py            builds all four faces into ../fonts/
   python build.py --quick    only Regular (fast iteration)
+  python build.py --out DIR  writes the fonts into DIR instead of ../fonts/
+
+The output is reproducible: two builds give byte-identical files.
 """
+import argparse
 import math
 import os
 import random
@@ -11,6 +15,7 @@ import sys
 import zlib
 
 from fontTools.fontBuilder import FontBuilder
+from fontTools.misc.timeTools import timestampSinceEpoch
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from shapely.geometry import LineString, Point, MultiPolygon, Polygon, box
@@ -33,6 +38,13 @@ SPACE = 300
 UL_Y = -150          # underline centre
 WIDTHS = {'Regular': 64, 'Bold': 116}
 OUT = os.path.join(os.path.dirname(__file__), '..', 'fonts')
+# Vertical metrics. hhea matches OS/2 typo (USE_TYPO_METRICS is set), so the line height is 1150 everywhere;
+# usWinAscent/usWinDescent only have to cover the glyph bounding box (checked in main()).
+ASCENT, DESCENT, LINE_GAP = 800, -250, 100
+WIN_ASCENT, WIN_DESCENT = 1100, 350
+# head.created/modified: a fixed date instead of the build time, so the build is reproducible.
+# SOURCE_DATE_EPOCH (https://reproducible-builds.org/specs/source-date-epoch/) overrides it.
+BUILD_EPOCH = int(os.environ.get('SOURCE_DATE_EPOCH', 1767225600))  # 2026-01-01T00:00:00Z
 
 # ---------- collect glyph skeletons ----------
 def collect():
@@ -322,14 +334,14 @@ def build_face(skeletons, style, underline, family='HandWritten'):
         g.recalcBounds(gl)
         hm[n] = (metrics[n], getattr(g, 'xMin', 0) if g.numberOfContours else 0)
     fb.setupHorizontalMetrics(hm)
-    fb.setupHorizontalHeader(ascent=900, descent=-330)
+    fb.setupHorizontalHeader(ascent=ASCENT, descent=DESCENT, lineGap=LINE_GAP)
     ps = f"{fam.replace(' ', '')}-{style}"
     fb.setupNameTable({
         'familyName': fam, 'styleName': style, 'uniqueFontIdentifier': f'{ps};1.0', 'fullName': f'{fam} {style}',
         'psName': ps, 'version': 'Version 1.000',
         'copyright': 'Copyright 2026 HandWritten font authors', 'licenseDescription': 'MIT License. Permission is hereby granted, free of charge, to use, copy, modify, merge, publish and distribute this font. See LICENSE-MIT.',
         'licenseInfoURL': 'https://opensource.org/license/mit'})
-    fb.setupOS2(sTypoAscender=800, sTypoDescender=-250, sTypoLineGap=100, usWinAscent=1000, usWinDescent=350,
+    fb.setupOS2(sTypoAscender=ASCENT, sTypoDescender=DESCENT, sTypoLineGap=LINE_GAP, usWinAscent=WIN_ASCENT, usWinDescent=WIN_DESCENT,
                 usWeightClass=700 if bold else 400, fsType=0, version=4, sxHeight=500, sCapHeight=700,
                 fsSelection=(0x20 if bold else 0x40) | 0x80)
     fb.setupPost(isFixedPitch=0, underlinePosition=UL_Y, underlineThickness=width)
@@ -373,18 +385,27 @@ feature calt {{
 
 
 def main():
-    quick = '--quick' in sys.argv
+    ap = argparse.ArgumentParser(description='Build the HandWritten fonts.')
+    ap.add_argument('--quick', action='store_true', help='only the Regular face')
+    ap.add_argument('--out', default=OUT, help='output directory (default: fonts/)')
+    args = ap.parse_args()
     sk = collect()
-    os.makedirs(OUT, exist_ok=True)
-    faces = [('Regular', False)] if quick else [('Regular', False), ('Bold', False), ('Regular', True), ('Bold', True)]
+    os.makedirs(args.out, exist_ok=True)
+    faces = [('Regular', False)] if args.quick else [('Regular', False), ('Bold', False), ('Regular', True), ('Bold', True)]
+    stamp = timestampSinceEpoch(BUILD_EPOCH)
     for style, ul in faces:
         font, ps = build_face(sk, style, ul)
-        font['head'].flags |= 0x8
-        path = os.path.join(OUT, ps + '.ttf')
+        head = font['head']
+        head.flags |= 0x8
+        head.created = head.modified = stamp
+        font.recalcTimestamp = False
+        path = os.path.join(args.out, ps + '.ttf')
         font.save(path)
-        w = TTFont(path)
+        w = TTFont(path, recalcTimestamp=False)
+        if w['head'].yMax > WIN_ASCENT or -w['head'].yMin > WIN_DESCENT:
+            sys.exit(f"{ps}: glyph bounds {w['head'].yMin}..{w['head'].yMax} exceed usWin {-WIN_DESCENT}..{WIN_ASCENT}")
         w.flavor = 'woff2'
-        w.save(os.path.join(OUT, ps + '.woff2'))
+        w.save(os.path.join(args.out, ps + '.woff2'))
         print(ps, len(font.getGlyphOrder()), 'glyphs', os.path.getsize(path) // 1024, 'KB')
 
 
