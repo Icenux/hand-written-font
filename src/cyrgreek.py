@@ -121,5 +121,5 @@ COMPOSE = {
     'Ύ': ('Υ', 'acute'), 'Ώ': ('Ω', 'acute'),
     'ά': ('α', 'acute'), 'έ': ('ε', 'acute'), 'ή': ('η', 'acute'), 'ί': ('ι', 'acute'), 'ό': ('ο', 'acute'),
     'ύ': ('υ', 'acute'), 'ώ': ('ω', 'acute'), 'Ϊ': ('Ι', 'diaeresis'), 'Ϋ': ('Υ', 'diaeresis'),
-    'ϊ': ('ι', 'diaeresis'), 'ϋ': ('υ', 'diaeresis'),
+    'ϊ': ('ι', 'diaeresis'), 'ϋ': ('υ', 'diaeresis'), 'ΐ': ('ι', 'dialytikatonos'), 'ΰ': ('υ', 'dialytikatonos'),
 }

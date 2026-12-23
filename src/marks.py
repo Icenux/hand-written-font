@@ -21,6 +21,9 @@ MARKS = {
     'ogonek': [seq([(0, 0), (-35, -75)], bez((-35, -75), (-15, -140), (50, -150), (80, -130)))],
     'commabelow': [seq([(10, -35), (-15, -150)])],
 }
+# Greek dialytika with tonos (ΐ ΰ): the diaeresis dots spread apart and a little higher (clear of the arms of υ), the
+# acute (tonos) raised between them, far enough that the fat Bold dots do not touch it
+MARKS['dialytikatonos'] = [dot(-140, 670), dot(140, 670)] + move(MARKS['acute'], 45, 220)
 
 # char: (base, mark)  -- the base letter is a key of LOWER/UPPER
 C = {}
@@ -45,7 +48,7 @@ _acc = {
     'Ģ': ('G', 'cedilla'), 'ģ': ('g', 'acute'), 'Ĥ': ('H', 'circumflex'), 'ĥ': ('h', 'circumflex'),
     'Ĩ': ('I', 'tilde'), 'ĩ': ('ı', 'tilde'), 'Ī': ('I', 'macron'), 'ī': ('ı', 'macron'), 'Ĭ': ('I', 'breve'), 'ĭ': ('ı', 'breve'),
     'Į': ('I', 'ogonek'), 'į': ('i', 'ogonek'), 'İ': ('I', 'dot'), 'Ĵ': ('J', 'circumflex'), 'ĵ': ('ȷ', 'circumflex'),
-    'Ķ': ('K', 'cedilla'), 'ķ': ('k', 'cedilla'), 'Ĺ': ('L', 'acute'), 'Ļ': ('L', 'cedilla'), 'ļ': ('l', 'cedilla'),
+    'Ķ': ('K', 'cedilla'), 'ķ': ('k', 'cedilla'), 'Ĺ': ('L', 'acute'), 'ĺ': ('l', 'acute'), 'Ļ': ('L', 'cedilla'), 'ļ': ('l', 'cedilla'),
     'Ń': ('N', 'acute'), 'ń': ('n', 'acute'), 'Ņ': ('N', 'cedilla'), 'ņ': ('n', 'cedilla'), 'Ň': ('N', 'caron'), 'ň': ('n', 'caron'),
     'Ō': ('O', 'macron'), 'ō': ('o', 'macron'), 'Ŏ': ('O', 'breve'), 'ŏ': ('o', 'breve'), 'Ő': ('O', 'dacute'), 'ő': ('o', 'dacute'),
     'Ŕ': ('R', 'acute'), 'ŕ': ('r', 'acute'), 'Ŗ': ('R', 'cedilla'), 'ŗ': ('r', 'cedilla'), 'Ř': ('R', 'caron'), 'ř': ('r', 'caron'),
@@ -60,7 +63,7 @@ _acc = {
 }
 C.update(_acc)
 
-# tick next to the stem: ď ť ľ Ľ ĺ(acute, handled above)
+# tick next to the stem: ď ť ľ Ľ (ĺ Ĺ take the acute, see above)
 TICK = {'ď': 'd', 'ť': 't', 'ľ': 'l', 'Ľ': 'L'}
 
 LIGATURES = {'ĳ': ('i', 'j'), 'Ĳ': ('I', 'J'), 'ŉ': None}
@@ -125,16 +128,17 @@ def compose(base_strokes, base_key, mark, is_upper):
                 cx -= 10
             out += move(MARKS[name], cx, 0)
             continue
-        dy = 0
+        dy = dx = 0
         if is_upper:
             dy = 195
             if name == 'ring':
                 dy = 175
             if name in ('tilde', 'macron', 'breve'):
                 dy -= 20
+        elif base_key == 'l' and name == 'acute':
+            dx, dy = 115, 275  # ĺ: centred over the narrow l it would touch the top
         elif base_key in ASC_LOWER:
             dy = 135
-        dx = 0
         stacked = len(ms_names) > 1 and ms_names[0] in ('circumflex', 'breve') and i == 1
         if stacked:
             dy += 105
