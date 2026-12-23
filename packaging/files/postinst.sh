@@ -4,7 +4,7 @@
 # The source files do not belong to the package (several Icenux packages would fight over one path in dpkg):
 # this script writes them, the list only when it is missing, the key always.
 set -e
-lib=/usr/lib/fonts-hand-written
+lib=/usr/lib/hand-written-fonts
 
 if [ -d /etc/apt/sources.list.d ] && [ -f "$lib/icenux.asc" ]; then
     install -d /usr/share/keyrings

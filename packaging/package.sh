@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Makes the release files in dist/release/: fonts-hand-written_all.deb, the Arch package
-# fonts-hand-written-VERSION-1-any.pkg.tar.zst and SHA256SUMS. SHA256SUMS is signed later, locally by the
+# Makes the release files in dist/release/: hand-written-fonts_all.deb, the Arch package
+# hand-written-fonts-VERSION-1-any.pkg.tar.zst and SHA256SUMS. SHA256SUMS is signed later, locally by the
 # maintainer (the signing key never goes to GitHub).
 #
 # Usage: packaging/package.sh VERSION      (nfpm in PATH; VERSION must match pyproject.toml, with or without "v")
@@ -23,7 +23,7 @@ chmod go-w "${fonts[@]}" packaging/files/* LICENSE-MIT
 out=dist/release
 rm -rf "$out" && mkdir -p "$out"
 
-nfpm package --config packaging/nfpm.yaml --packager deb --target "$out/fonts-hand-written_all.deb"
+nfpm package --config packaging/nfpm.yaml --packager deb --target "$out/hand-written-fonts_all.deb"
 nfpm package --config packaging/nfpm.yaml --packager archlinux --target "$out/"
-(cd "$out" && sha256sum fonts-hand-written_all.deb fonts-hand-written-*.pkg.tar.zst > SHA256SUMS)
+(cd "$out" && sha256sum hand-written-fonts_all.deb hand-written-fonts-*.pkg.tar.zst > SHA256SUMS)
 ls -l "$out"

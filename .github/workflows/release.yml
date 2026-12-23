@@ -69,7 +69,7 @@ jobs:
       - name: Install the package
         run: |
           apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "$PWD/rel/fonts-hand-written_all.deb"
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "$PWD/rel/hand-written-fonts_all.deb"
           test -f /etc/apt/sources.list.d/icenux.list
           test -f /usr/share/keyrings/icenux.asc
       - name: The fonts are in place
@@ -99,13 +99,13 @@ jobs:
         run: |
           pacman -Sy --noconfirm archlinux-keyring  # an older image may not know the new signing keys
           pacman -Su --noconfirm
-          pacman -U --noconfirm "$PWD"/rel/fonts-hand-written-*-any.pkg.tar.zst
+          pacman -U --noconfirm "$PWD"/rel/hand-written-fonts-*-any.pkg.tar.zst
       - name: The fonts are in place
         run: |
           for f in HandWritten-Regular HandWritten-Bold HandWrittenUnderline-Regular HandWrittenUnderline-Bold; do
             test -f "/usr/share/fonts/hand-written/$f.ttf"
           done
-          test -f /usr/share/licenses/fonts-hand-written/LICENSE-MIT
+          test -f /usr/share/licenses/hand-written-fonts/LICENSE-MIT
       - name: fontconfig sees the families
         run: |
           pacman -S --noconfirm --needed fontconfig
