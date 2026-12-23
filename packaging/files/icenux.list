@@ -1,0 +1,2 @@
+# Icenux repository (added by the package fonts-hand-written): new versions arrive with the system update.
+deb [signed-by=/usr/share/keyrings/icenux.asc] https://icenux.github.io/icenux/apt ./

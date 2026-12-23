@@ -35,7 +35,41 @@ Not covered (they need text shaping and thousands of glyphs): Arabic, Indic scri
 
 ## Install
 
-Copy the `.ttf` files to `~/.local/share/fonts/` (Linux), or use the `.woff2` files on the web:
+### System package (Debian, Ubuntu, Arch)
+
+The fonts are in the shared [Icenux package repository](https://github.com/Icenux/icenux), signed, so updates arrive
+with the normal system update. The package is called `fonts-hand-written` and installs the four `.ttf` faces for all
+users.
+
+Debian / Ubuntu / Mint:
+
+```sh
+sudo curl -fsSL https://icenux.github.io/icenux/icenux.asc -o /usr/share/keyrings/icenux.asc
+echo 'deb [signed-by=/usr/share/keyrings/icenux.asc] https://icenux.github.io/icenux/apt ./' \
+  | sudo tee /etc/apt/sources.list.d/icenux.list
+sudo apt update && sudo apt install fonts-hand-written
+```
+
+Arch Linux (add the signed `[icenux]` repository once; the [Icenux README](https://github.com/Icenux/icenux#how-to-use-it)
+has the key fingerprint to check):
+
+```sh
+sudo curl -fsSLo /tmp/icenux.asc https://icenux.github.io/icenux/icenux.asc
+sudo pacman-key --add /tmp/icenux.asc
+sudo pacman-key --lsign-key DED12904B5BAE37D0661C626A72C50E3F90CD644
+printf '[icenux]\nSigLevel = Required\nServer = https://icenux.github.io/icenux/arch/$arch\n' | sudo tee -a /etc/pacman.conf
+sudo pacman -Syu
+sudo pacman -S fonts-hand-written
+```
+
+The `.deb` and Arch packages can also be downloaded directly from the
+[Releases page](https://github.com/Icenux/hand-written-font/releases) (with `SHA256SUMS`). Installing the `.deb` also
+adds the Icenux source for later updates.
+
+### Manually
+
+Copy the `.ttf` files from `fonts/` (or from a release) to `~/.local/share/fonts/` (Linux, just for you), or use the
+`.woff2` files on the web:
 
 ```css
 @font-face { font-family: "HandWritten"; src: url("HandWritten-Regular.woff2"); font-weight: 400; }
