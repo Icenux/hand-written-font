@@ -27,6 +27,9 @@ jobs:
       - name: Lint (ruff)
         run: pipx run ruff==0.17.8 check
 
+      - name: Packaging scripts parse
+        run: bash -n packaging/package.sh && sh -n packaging/files/postinst.sh && sh -n packaging/files/postrm.sh
+
       - name: Install dependencies
         run: pip install --require-hashes -r requirements.txt
 

@@ -1,0 +1,71 @@
+# .deb and Arch (.pkg.tar.zst) packages of the HandWritten fonts; called by packaging/package.sh.
+# Besides the fonts, the .deb sets up the shared Icenux APT repository (github.com/Icenux/icenux,
+# packaging/files/postinst.sh), so later versions arrive with the normal system update.
+# One package name for both formats: the shared repository requires it.
+name: fonts-hand-written
+arch: all
+platform: linux
+version: ${VERSION}
+release: 1
+section: fonts
+priority: optional
+maintainer: Icenux <https://github.com/Icenux/hand-written-font>
+description: |-
+  HandWritten – a handwritten pencil-style font family.
+  Regular and Bold, plus the self-underlining HandWritten Underline Regular and Bold.
+  Covers Latin, Cyrillic, Greek, Hebrew and common symbols.
+vendor: Icenux
+homepage: https://github.com/Icenux/hand-written-font
+license: MIT
+archlinux:
+  packager: Icenux <https://github.com/Icenux/hand-written-font>
+
+# fc-cache (postinst.sh, postrm.sh) and fc-list come from fontconfig; the fonts work without it
+recommends:
+  - fontconfig
+
+contents:
+  # TrueType only; the .woff2 files are for the web and do not belong in a system package
+  - src: fonts/HandWritten-Regular.ttf
+    dst: /usr/share/fonts/truetype/hand-written/HandWritten-Regular.ttf
+    packager: deb
+  - src: fonts/HandWritten-Bold.ttf
+    dst: /usr/share/fonts/truetype/hand-written/HandWritten-Bold.ttf
+    packager: deb
+  - src: fonts/HandWrittenUnderline-Regular.ttf
+    dst: /usr/share/fonts/truetype/hand-written/HandWrittenUnderline-Regular.ttf
+    packager: deb
+  - src: fonts/HandWrittenUnderline-Bold.ttf
+    dst: /usr/share/fonts/truetype/hand-written/HandWrittenUnderline-Bold.ttf
+    packager: deb
+  - src: fonts/HandWritten-Regular.ttf
+    dst: /usr/share/fonts/hand-written/HandWritten-Regular.ttf
+    packager: archlinux
+  - src: fonts/HandWritten-Bold.ttf
+    dst: /usr/share/fonts/hand-written/HandWritten-Bold.ttf
+    packager: archlinux
+  - src: fonts/HandWrittenUnderline-Regular.ttf
+    dst: /usr/share/fonts/hand-written/HandWrittenUnderline-Regular.ttf
+    packager: archlinux
+  - src: fonts/HandWrittenUnderline-Bold.ttf
+    dst: /usr/share/fonts/hand-written/HandWrittenUnderline-Bold.ttf
+    packager: archlinux
+
+  - src: LICENSE-MIT
+    dst: /usr/share/doc/fonts-hand-written/copyright
+    packager: deb
+  - src: LICENSE-MIT
+    dst: /usr/share/licenses/fonts-hand-written/LICENSE-MIT
+    packager: archlinux
+
+  # the Icenux source files live next to the fonts; postinst.sh puts them in place
+  - src: packaging/files/icenux.asc
+    dst: /usr/lib/fonts-hand-written/icenux.asc
+    packager: deb
+  - src: packaging/files/icenux.list
+    dst: /usr/lib/fonts-hand-written/icenux.list
+    packager: deb
+
+scripts:
+  postinstall: packaging/files/postinst.sh
+  postremove: packaging/files/postrm.sh
