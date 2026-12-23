@@ -11,6 +11,8 @@ pencil line (random offsets, a second thin pass), turned into an outline and wri
 | HandWritten Underline Regular | `fonts/HandWrittenUnderline-Regular.ttf` / `.woff2` |
 | HandWritten Underline Bold | `fonts/HandWrittenUnderline-Bold.ttf` / `.woff2` |
 
+![Specimen of the four faces](docs/specimen.png)
+
 The underline faces draw a continuous hand-drawn line under every glyph (spaces included), so a text set in them
 is underlined without any CSS.
 
