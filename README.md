@@ -54,6 +54,7 @@ MIT (see `LICENSE-MIT`), the same as the icons.
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python src/build.py          # all four faces -> fonts/
 .venv/bin/python src/check.py          # checks that fonts/ matches the sources
+.venv/bin/python -m unittest discover -s tests   # fast unit tests (a few seconds)
 .venv/bin/python src/specimen.py       # docs/specimen.png (needs chromium)
 ```
 
