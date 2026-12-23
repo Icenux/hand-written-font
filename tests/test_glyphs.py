@@ -41,7 +41,7 @@ class CollectTest(unittest.TestCase):
         self.assert_covered('ąęłńśźżćĄĘŁŃŚŹŻĆ' 'șțȘȚ' 'ğışİĞŞ' 'ŀĿ' 'ßøœæåÆØŒÅ' 'ơượềĂ' 'əƏƒĳ')
 
     def test_cyrillic_greek_hebrew(self):
-        self.assert_covered('АБВГДЖЗИЙЛФЦЧШЩЫЭЮЯабвгджзийлфцчшщыэюяЁёЇїЄєҐґЉЊЋЂЏ')
+        self.assert_covered('АБВГДЖЗИЙЛФЦЧШЩЫЭЮЯабвгджзийлфцчшщыэюяЁёЇїЄєҐґЉЊЋЂЏ' 'ЎўЃѓЌќЀѐЍѝ')
         self.assert_covered('ΑΒΓΔΘΛΞΠΣΦΨΩαβγδεζηθλμξπσςφψωΆΈΉΊΌΎΏάέήίόύώ' 'ΪΫϊϋΐΰ')
         self.assert_covered('אבגדהוזחטיכלמנסעפצקרשתךםןףץ')
 
@@ -52,6 +52,9 @@ class CollectTest(unittest.TestCase):
     def test_latin_1_and_extended_a_letters(self):
         self.assert_block_covered(0xC0, 0xFF)
         self.assert_block_covered(0x100, 0x17F)
+
+    def test_cyrillic_letters(self):
+        self.assert_block_covered(0x400, 0x45F)
 
     def test_monotonic_greek_letters(self):
         self.assert_block_covered(0x386, 0x3CE)
