@@ -57,7 +57,4 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python src/specimen.py       # docs/specimen.png (needs chromium)
 ```
 
-Glyphs are defined in `src/latin.py`, `src/cyrgreek.py`, `src/hebrew.py`, `src/symbols.py`; accents are composed in `src/marks.py`;
-`src/build.py` strokes, outlines and packs them. Output is deterministic (seeded per glyph) and the build is
-reproducible: the font timestamps are fixed, so two builds give byte-identical files. CI runs `src/check.py`, which
-rebuilds the fonts and fails when the committed `fonts/` do not match the sources.
+The build is reproducible (two builds give byte-identical files), and CI checks that the committed `fonts/` match the sources.
